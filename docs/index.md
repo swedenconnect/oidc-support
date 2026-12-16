@@ -8,21 +8,21 @@
 
 The [oidc-support](https://github.com/swedenconnect/oidc-support) repository comprises Java libraries for [OpenID Connect](https://openid.net/developers/specs/), usable by both Relying Parties and OpenID Providers.
 
-The libraries extend the Nimbus OAuth 2.0 SDK, build and represent metadata, build OpenID Connect objects, handle keys, and give Relying Parties support for authentication, token and user info requests and the processing of their responses, without Spring.
+The libraries extend the Nimbus OAuth 2.0 SDK, build and represent metadata, build OpenID Connect objects, handle keys, and give Relying Parties support for authentication, token, and user info requests, and the processing of their responses, without Spring.
 
 ## Modules
 
 - `nimbus-oidc-addons` - Extensions to the Nimbus OAuth 2.0 SDK for OpenID Connect, with metadata builders and metadata classes.
 
-- `oidc-support` - Generic OpenID Connect support for Relying Parties and OpenID Providers, with metadata representations, builders of OpenID Connect objects and key handling.
+- `oidc-support` - Generic OpenID Connect support for Relying Parties and OpenID Providers, with metadata representations, builders of OpenID Connect objects, and key handling.
 
-- `oidc-rp-support` - Relying Party support for authentication requests, token requests, user info requests and the processing of their responses, without Spring.
+- `oidc-rp-support` - Relying Party support for authentication requests, token requests, user info requests, and the processing of their responses, without Spring.
 
 ## Documentation
 
 - [Metadata](metadata.html) - The metadata builders, the Nimbus metadata classes that write only the assigned values, the bean representation of Relying Party and OpenID Provider metadata, and the parameters that come from OpenID Federation 1.0.
 
-- [Building OpenID Connect Objects](building-objects.html) - The builders of requests, responses and tokens, and the parameters and claims of the Swedish OpenID Connect profile.
+- [Building OpenID Connect Objects](building-objects.html) - The builders of requests, responses, and tokens, and the parameters and claims of the Swedish OpenID Connect profile.
 
 - [Keys](keys.html) - Choosing the credential and the algorithm for signing and encryption, publishing the application's public keys, and getting the keys of a peer.
 
