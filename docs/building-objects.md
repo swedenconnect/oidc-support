@@ -6,7 +6,7 @@
 
 -----
 
-This page covers the builders of OpenID Connect requests, responses and tokens, and how the parameters and claims of the Swedish OpenID Connect profile are added.
+This page covers the builders of OpenID Connect requests, responses, and tokens, and how the parameters and claims of the Swedish OpenID Connect profile are added.
 
 -----
 
