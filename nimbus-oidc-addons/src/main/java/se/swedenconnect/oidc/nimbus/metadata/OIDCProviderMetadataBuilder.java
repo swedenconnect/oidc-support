@@ -15,9 +15,7 @@
  */
 package se.swedenconnect.oidc.nimbus.metadata;
 
-import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import net.minidev.json.JSONObject;
 import org.jspecify.annotations.NonNull;
 
@@ -64,11 +62,11 @@ public class OIDCProviderMetadataBuilder
   }
 
   /**
-   * Builds the Nimbus metadata object. Parameters that the Nimbus SDK does not know are kept as custom parameters.
-   * The Nimbus SDK requires {@code issuer}, {@code subject_types_supported}, and one of {@code jwks},
-   * {@code jwks_uri}, and {@code signed_jwks_uri}.
+   * Builds the metadata object, which writes only the boolean parameters that were assigned. Parameters that the
+   * Nimbus SDK does not know are kept as custom parameters. The Nimbus SDK requires {@code issuer},
+   * {@code subject_types_supported}, and one of {@code jwks}, {@code jwks_uri}, and {@code signed_jwks_uri}.
    *
-   * @return the Nimbus metadata object
+   * @return the metadata object
    * @throws MetadataException if a required parameter is missing, or a parameter has an invalid value
    */
   @Override
