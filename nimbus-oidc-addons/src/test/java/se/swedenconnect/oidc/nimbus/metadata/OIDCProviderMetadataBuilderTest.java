@@ -225,10 +225,10 @@ class OIDCProviderMetadataBuilderTest {
         .jwksUri(URI.create(OP + "/jwks"))
         .claimsParameterSupported(false);
 
-    // Nimbus adds request_uri_parameter_supported and drops claims_parameter_supported=false
+    // The built object writes only the assigned boolean parameters, false included
     assertThat(builder.build().toJSONObject())
-        .containsKey("request_uri_parameter_supported")
-        .doesNotContainKey("claims_parameter_supported");
+        .containsEntry("claims_parameter_supported", false)
+        .doesNotContainKey("request_uri_parameter_supported");
 
     final Map<String, Object> map = builder.buildMap();
     assertThat(map).isEqualTo(builder.toMap())
