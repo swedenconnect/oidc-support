@@ -31,7 +31,6 @@ import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.openid.connect.sdk.SubjectType;
 import com.nimbusds.openid.connect.sdk.claims.ACR;
 import com.nimbusds.openid.connect.sdk.federation.registration.ClientRegistrationType;
-import com.nimbusds.openid.connect.sdk.rp.OIDCClientMetadata;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
@@ -152,6 +151,22 @@ class OIDCClientMetadataBuilderTest {
     assertThat(metadata.getJWKSet().getKeyByKeyId("rp-1")).isNotNull();
     assertThat(metadata.getCustomField("organization_identifier")).isEqualTo("urn:glue:iso6523:0007:5560000000");
     assertThat(metadata.getCustomField("display_name#sv")).isEqualTo("Exempeltjänst");
+    assertThat(metadata.getSubjectTypesSupported()).containsExactly(SubjectType.PAIRWISE, SubjectType.PUBLIC);
+    assertThat(metadata.getIdTokenSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.RS256, JWSAlgorithm.ES256);
+    assertThat(metadata.getIdTokenEncryptionAlgValuesSupported())
+        .containsExactly(JWEAlgorithm.RSA_OAEP_256, JWEAlgorithm.ECDH_ES);
+    assertThat(metadata.getIdTokenEncryptionEncValuesSupported())
+        .containsExactly(EncryptionMethod.A256GCM, EncryptionMethod.A128GCM);
+    assertThat(metadata.getUserinfoSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.RS256);
+    assertThat(metadata.getUserinfoEncryptionAlgValuesSupported()).containsExactly(JWEAlgorithm.ECDH_ES);
+    assertThat(metadata.getUserinfoEncryptionEncValuesSupported()).containsExactly(EncryptionMethod.A128GCM);
+    assertThat(metadata.getRequestObjectSigningAlgValuesSupported())
+        .containsExactly(JWSAlgorithm.ES256, JWSAlgorithm.RS256);
+    assertThat(metadata.getRequestObjectEncryptionAlgValuesSupported()).containsExactly(JWEAlgorithm.RSA_OAEP_256);
+    assertThat(metadata.getRequestObjectEncryptionEncValuesSupported()).containsExactly(EncryptionMethod.A256GCM);
+    assertThat(metadata.getTokenEndpointAuthMethodsSupported())
+        .containsExactly(ClientAuthenticationMethod.PRIVATE_KEY_JWT, ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
+    assertThat(metadata.getTokenEndpointAuthSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.ES256);
 
     // Round trip through the Nimbus parse method
     final JSONObject json = OIDCClientMetadata.parse(new JSONObject(map)).toJSONObject();
