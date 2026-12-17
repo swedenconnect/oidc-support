@@ -15,9 +15,14 @@
  */
 package se.swedenconnect.oidc.nimbus.metadata;
 
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JWEAlgorithm;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.connect.sdk.SubjectType;
 import net.minidev.json.JSONObject;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -45,8 +50,9 @@ import java.util.function.Predicate;
  * </p>
  * <p>
  * The class also has getters and setters for the parameters of OpenID Federation 1.0, Section 5.2.2, that the Nimbus
- * class lacks, and for {@code organization_identifier}. A value for a language is held under the parameter name
- * followed by {@code #} and the language tag, for example, {@code display_name#sv}.
+ * class lacks, for {@code organization_identifier}, and for the parameters of OpenID Connect Relying Party Metadata
+ * Choices 1.0, Section 2. A value for a language is held under the parameter name followed by {@code #} and the
+ * language tag, for example, {@code display_name#sv}.
  * </p>
  * <p>
  * The handling of the defaults is to be removed when the Nimbus SDK handles them.
@@ -64,6 +70,37 @@ public class OIDCClientMetadata extends com.nimbusds.openid.connect.sdk.rp.OIDCC
   private static final String DESCRIPTION = "description";
   private static final String KEYWORDS = "keywords";
   private static final String INFORMATION_URI = "information_uri";
+  private static final String SUBJECT_TYPES_SUPPORTED = "subject_types_supported";
+  private static final String ID_TOKEN_SIGNING_ALG_VALUES_SUPPORTED = "id_token_signing_alg_values_supported";
+  private static final String ID_TOKEN_ENCRYPTION_ALG_VALUES_SUPPORTED = "id_token_encryption_alg_values_supported";
+  private static final String ID_TOKEN_ENCRYPTION_ENC_VALUES_SUPPORTED = "id_token_encryption_enc_values_supported";
+  private static final String USERINFO_SIGNING_ALG_VALUES_SUPPORTED = "userinfo_signing_alg_values_supported";
+  private static final String USERINFO_ENCRYPTION_ALG_VALUES_SUPPORTED = "userinfo_encryption_alg_values_supported";
+  private static final String USERINFO_ENCRYPTION_ENC_VALUES_SUPPORTED = "userinfo_encryption_enc_values_supported";
+  private static final String REQUEST_OBJECT_SIGNING_ALG_VALUES_SUPPORTED =
+      "request_object_signing_alg_values_supported";
+  private static final String REQUEST_OBJECT_ENCRYPTION_ALG_VALUES_SUPPORTED =
+      "request_object_encryption_alg_values_supported";
+  private static final String REQUEST_OBJECT_ENCRYPTION_ENC_VALUES_SUPPORTED =
+      "request_object_encryption_enc_values_supported";
+  private static final String TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED = "token_endpoint_auth_methods_supported";
+  private static final String TOKEN_ENDPOINT_AUTH_SIGNING_ALG_VALUES_SUPPORTED =
+      "token_endpoint_auth_signing_alg_values_supported";
+
+  /** The parameters of OpenID Connect Relying Party Metadata Choices 1.0, with how each value is parsed. */
+  private static final Map<String, CustomParameters.ValueParser<?>> LIST_PARAMETERS = Map.ofEntries(
+      Map.entry(SUBJECT_TYPES_SUPPORTED, SubjectType::parse),
+      Map.entry(ID_TOKEN_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse),
+      Map.entry(ID_TOKEN_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse),
+      Map.entry(ID_TOKEN_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse),
+      Map.entry(USERINFO_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse),
+      Map.entry(USERINFO_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse),
+      Map.entry(USERINFO_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse),
+      Map.entry(REQUEST_OBJECT_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse),
+      Map.entry(REQUEST_OBJECT_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse),
+      Map.entry(REQUEST_OBJECT_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse),
+      Map.entry(TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED, ClientAuthenticationMethod::parse),
+      Map.entry(TOKEN_ENDPOINT_AUTH_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse));
 
   /** The boolean parameters, with how each is read and set. */
   private static final Map<String, BooleanParameter> BOOLEAN_PARAMETERS = booleanParameters();
@@ -340,6 +377,289 @@ public class OIDCClientMetadata extends com.nimbusds.openid.connect.sdk.rp.OIDCC
   }
 
   /**
+   * Gives {@code subject_types_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0, Section 2.
+   *
+   * @return the subject types that the Relying Party supports, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull SubjectType> getSubjectTypesSupported() {
+    return CustomParameters.getList(this.getCustomFields(), SUBJECT_TYPES_SUPPORTED, SubjectType::parse);
+  }
+
+  /**
+   * Sets {@code subject_types_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0, Section 2.
+   *
+   * @param subjectTypes the subject types that the Relying Party supports, or {@code null} to remove the parameter
+   */
+  public void setSubjectTypesSupported(final @Nullable List<@NonNull SubjectType> subjectTypes) {
+    CustomParameters.setList(this.getCustomFields(), SUBJECT_TYPES_SUPPORTED, subjectTypes, SubjectType::toString);
+  }
+
+  /**
+   * Gives {@code id_token_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @return the JWS algorithms that the Relying Party supports for signed ID tokens, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWSAlgorithm> getIdTokenSigningAlgValuesSupported() {
+    return CustomParameters.getList(this.getCustomFields(), ID_TOKEN_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code id_token_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @param algorithms the JWS algorithms that the Relying Party supports for signed ID tokens, or {@code null} to
+   *     remove the parameter
+   */
+  public void setIdTokenSigningAlgValuesSupported(final @Nullable List<@NonNull JWSAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), ID_TOKEN_SIGNING_ALG_VALUES_SUPPORTED, algorithms, JWSAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code id_token_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @return the JWE algorithms that the Relying Party supports for encrypted ID tokens, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWEAlgorithm> getIdTokenEncryptionAlgValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), ID_TOKEN_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code id_token_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @param algorithms the JWE algorithms that the Relying Party supports for encrypted ID tokens, or {@code null} to
+   *     remove the parameter
+   */
+  public void setIdTokenEncryptionAlgValuesSupported(final @Nullable List<@NonNull JWEAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), ID_TOKEN_ENCRYPTION_ALG_VALUES_SUPPORTED, algorithms, JWEAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code id_token_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @return the JWE encryption methods that the Relying Party supports for encrypted ID tokens, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull EncryptionMethod> getIdTokenEncryptionEncValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), ID_TOKEN_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse);
+  }
+
+  /**
+   * Sets {@code id_token_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @param methods the JWE encryption methods that the Relying Party supports for encrypted ID tokens, or {@code null}
+   *     to remove the parameter
+   */
+  public void setIdTokenEncryptionEncValuesSupported(final @Nullable List<@NonNull EncryptionMethod> methods) {
+    CustomParameters.setList(
+        this.getCustomFields(), ID_TOKEN_ENCRYPTION_ENC_VALUES_SUPPORTED, methods, EncryptionMethod::getName);
+  }
+
+  /**
+   * Gives {@code userinfo_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @return the JWS algorithms that the Relying Party supports for signed user info responses, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWSAlgorithm> getUserinfoSigningAlgValuesSupported() {
+    return CustomParameters.getList(this.getCustomFields(), USERINFO_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code userinfo_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @param algorithms the JWS algorithms that the Relying Party supports for signed user info responses, or {@code
+   *     null} to remove the parameter
+   */
+  public void setUserinfoSigningAlgValuesSupported(final @Nullable List<@NonNull JWSAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), USERINFO_SIGNING_ALG_VALUES_SUPPORTED, algorithms, JWSAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code userinfo_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @return the JWE algorithms that the Relying Party supports for encrypted user info responses, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWEAlgorithm> getUserinfoEncryptionAlgValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), USERINFO_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code userinfo_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @param algorithms the JWE algorithms that the Relying Party supports for encrypted user info responses, or {@code
+   *     null} to remove the parameter
+   */
+  public void setUserinfoEncryptionAlgValuesSupported(final @Nullable List<@NonNull JWEAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), USERINFO_ENCRYPTION_ALG_VALUES_SUPPORTED, algorithms, JWEAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code userinfo_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @return the JWE encryption methods that the Relying Party supports for encrypted user info responses, or {@code
+   *     null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull EncryptionMethod> getUserinfoEncryptionEncValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), USERINFO_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse);
+  }
+
+  /**
+   * Sets {@code userinfo_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @param methods the JWE encryption methods that the Relying Party supports for encrypted user info responses, or
+   *     {@code null} to remove the parameter
+   */
+  public void setUserinfoEncryptionEncValuesSupported(final @Nullable List<@NonNull EncryptionMethod> methods) {
+    CustomParameters.setList(
+        this.getCustomFields(), USERINFO_ENCRYPTION_ENC_VALUES_SUPPORTED, methods, EncryptionMethod::getName);
+  }
+
+  /**
+   * Gives {@code request_object_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @return the JWS algorithms that the Relying Party supports for signing request objects, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWSAlgorithm> getRequestObjectSigningAlgValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), REQUEST_OBJECT_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code request_object_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata Choices
+   * 1.0, Section 2.
+   *
+   * @param algorithms the JWS algorithms that the Relying Party supports for signing request objects, or {@code null}
+   *     to remove the parameter
+   */
+  public void setRequestObjectSigningAlgValuesSupported(final @Nullable List<@NonNull JWSAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), REQUEST_OBJECT_SIGNING_ALG_VALUES_SUPPORTED, algorithms, JWSAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code request_object_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @return the JWE algorithms that the Relying Party supports for encrypting request objects, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWEAlgorithm> getRequestObjectEncryptionAlgValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), REQUEST_OBJECT_ENCRYPTION_ALG_VALUES_SUPPORTED, JWEAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code request_object_encryption_alg_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @param algorithms the JWE algorithms that the Relying Party supports for encrypting request objects, or {@code
+   *     null} to remove the parameter
+   */
+  public void setRequestObjectEncryptionAlgValuesSupported(final @Nullable List<@NonNull JWEAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), REQUEST_OBJECT_ENCRYPTION_ALG_VALUES_SUPPORTED, algorithms, JWEAlgorithm::getName);
+  }
+
+  /**
+   * Gives {@code request_object_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @return the JWE encryption methods that the Relying Party supports for encrypting request objects, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull EncryptionMethod> getRequestObjectEncryptionEncValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), REQUEST_OBJECT_ENCRYPTION_ENC_VALUES_SUPPORTED, EncryptionMethod::parse);
+  }
+
+  /**
+   * Sets {@code request_object_encryption_enc_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @param methods the JWE encryption methods that the Relying Party supports for encrypting request objects, or {@code
+   *     null} to remove the parameter
+   */
+  public void setRequestObjectEncryptionEncValuesSupported(final @Nullable List<@NonNull EncryptionMethod> methods) {
+    CustomParameters.setList(
+        this.getCustomFields(), REQUEST_OBJECT_ENCRYPTION_ENC_VALUES_SUPPORTED, methods, EncryptionMethod::getName);
+  }
+
+  /**
+   * Gives {@code token_endpoint_auth_methods_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @return the client authentication methods that the Relying Party supports at the token endpoint, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull ClientAuthenticationMethod> getTokenEndpointAuthMethodsSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED, ClientAuthenticationMethod::parse);
+  }
+
+  /**
+   * Sets {@code token_endpoint_auth_methods_supported}, defined by OpenID Connect Relying Party Metadata Choices 1.0,
+   * Section 2.
+   *
+   * @param methods the client authentication methods that the Relying Party supports at the token endpoint, or {@code
+   *     null} to remove the parameter
+   */
+  public void setTokenEndpointAuthMethodsSupported(final @Nullable List<@NonNull ClientAuthenticationMethod> methods) {
+    CustomParameters.setList(
+        this.getCustomFields(), TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED, methods, ClientAuthenticationMethod::getValue);
+  }
+
+  /**
+   * Gives {@code token_endpoint_auth_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @return the JWS algorithms that the Relying Party supports for signing the JWT used for client authentication at
+   *     the token endpoint, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  public @Nullable List<@NonNull JWSAlgorithm> getTokenEndpointAuthSigningAlgValuesSupported() {
+    return CustomParameters.getList(
+        this.getCustomFields(), TOKEN_ENDPOINT_AUTH_SIGNING_ALG_VALUES_SUPPORTED, JWSAlgorithm::parse);
+  }
+
+  /**
+   * Sets {@code token_endpoint_auth_signing_alg_values_supported}, defined by OpenID Connect Relying Party Metadata
+   * Choices 1.0, Section 2.
+   *
+   * @param algorithms the JWS algorithms that the Relying Party supports for signing the JWT used for client
+   *     authentication at the token endpoint, or {@code null} to remove the parameter
+   */
+  public void setTokenEndpointAuthSigningAlgValuesSupported(final @Nullable List<@NonNull JWSAlgorithm> algorithms) {
+    CustomParameters.setList(
+        this.getCustomFields(), TOKEN_ENDPOINT_AUTH_SIGNING_ALG_VALUES_SUPPORTED, algorithms, JWSAlgorithm::getName);
+  }
+
+  /**
    * Checks the types of the custom fields that this class has getters for.
    *
    * @param fields the custom fields
@@ -353,6 +673,9 @@ public class OIDCClientMetadata extends com.nimbusds.openid.connect.sdk.rp.OIDCC
     CustomParameters.checkStringList(fields, KEYWORDS);
     CustomParameters.checkURI(fields, INFORMATION_URI);
     CustomParameters.checkURI(fields, ORGANIZATION_URI);
+    for (final Map.Entry<String, CustomParameters.ValueParser<?>> entry : LIST_PARAMETERS.entrySet()) {
+      CustomParameters.checkList(fields, entry.getKey(), entry.getValue());
+    }
   }
 
   /** {@inheritDoc} */

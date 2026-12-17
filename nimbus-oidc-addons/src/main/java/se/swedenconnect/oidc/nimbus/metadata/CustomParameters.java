@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Typed access to metadata parameters that the Nimbus SDK keeps as custom parameters.
@@ -117,6 +118,34 @@ final class CustomParameters {
       return new ArrayList<>(list.stream().map(String::valueOf).toList());
     }
     return null;
+  }
+
+  /**
+   * Gives a parameter that is a list of strings, with each value parsed.
+   *
+   * @param parameters the custom parameters
+   * @param name the parameter name
+   * @param parser parses a value
+   * @param <T> the type of the values
+   * @return the values, or {@code null}
+   * @throws IllegalArgumentException if a value cannot be parsed
+   */
+  static <T> @Nullable List<@NonNull T> getList(final @NonNull Map<String, Object> parameters,
+      final @NonNull String name, final @NonNull ValueParser<T> parser) throws IllegalArgumentException {
+    final List<String> values = getStringList(parameters, name);
+    if (values == null) {
+      return null;
+    }
+    final List<T> result = new ArrayList<>();
+    for (final String value : values) {
+      try {
+        result.add(parser.parse(value));
+      }
+      catch (final ParseException e) {
+        throw new IllegalArgumentException("Invalid value in the " + name + " parameter: " + value, e);
+      }
+    }
+    return result;
   }
 
   /**
@@ -216,6 +245,44 @@ final class CustomParameters {
   }
 
   /**
+   * Sets a parameter that is a list of strings, from a list of values. A {@code null} list removes it.
+   *
+   * @param parameters the custom parameters
+   * @param name the parameter name
+   * @param values the values
+   * @param mapper gives the string of a value
+   * @param <T> the type of the values
+   */
+  static <T> void setList(final @NonNull Map<String, Object> parameters, final @NonNull String name,
+      final @Nullable List<@NonNull T> values, final @NonNull Function<T, String> mapper) {
+    set(parameters, name, values != null ? new ArrayList<>(values.stream().map(mapper).toList()) : null);
+  }
+
+  /**
+   * Checks that a parameter, if present, is a list of strings that can all be parsed.
+   *
+   * @param parameters the custom parameters
+   * @param name the parameter name
+   * @param parser parses a value
+   * @throws ParseException if the value is not a list of strings, or a value cannot be parsed
+   */
+  static void checkList(final @NonNull Map<String, Object> parameters, final @NonNull String name,
+      final @NonNull ValueParser<?> parser) throws ParseException {
+    checkStringList(parameters, name);
+    final List<String> values = getStringList(parameters, name);
+    if (values != null) {
+      for (final String value : values) {
+        try {
+          parser.parse(value);
+        }
+        catch (final ParseException | IllegalArgumentException e) {
+          throw new ParseException("Invalid value in the " + name + " parameter: " + value, e);
+        }
+      }
+    }
+  }
+
+  /**
    * Checks that a URI parameter, if present, is a valid URI.
    *
    * @param parameters the custom parameters
@@ -278,6 +345,25 @@ final class CustomParameters {
    */
   private static @NonNull String withLanguage(final @NonNull String name, final @Nullable LangTag languageTag) {
     return languageTag != null ? name + "#" + languageTag : name;
+  }
+
+  /**
+   * Parses a string value.
+   *
+   * @param <T> the type of the parsed value
+   */
+  @FunctionalInterface
+  interface ValueParser<T> {
+
+    /**
+     * Parses a value.
+     *
+     * @param value the value
+     * @return the parsed value
+     * @throws ParseException if the value cannot be parsed
+     */
+    @NonNull
+    T parse(final @NonNull String value) throws ParseException;
   }
 
   // Hidden

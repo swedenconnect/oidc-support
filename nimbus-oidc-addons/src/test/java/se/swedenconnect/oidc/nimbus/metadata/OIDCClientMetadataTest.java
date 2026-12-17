@@ -15,9 +15,14 @@
  */
 package se.swedenconnect.oidc.nimbus.metadata;
 
+import com.nimbusds.jose.EncryptionMethod;
+import com.nimbusds.jose.JWEAlgorithm;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.langtag.LangTag;
 import com.nimbusds.oauth2.sdk.ParseException;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import com.nimbusds.oauth2.sdk.util.JSONObjectUtils;
+import com.nimbusds.openid.connect.sdk.SubjectType;
 import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,6 +110,56 @@ class OIDCClientMetadataTest {
     assertThat(metadata.getDescriptionEntries()).hasSize(2);
     assertThat(metadata.getKeywords()).containsExactly("example", "test");
     assertThat(metadata.getInformationURI()).isEqualTo(URI.create("https://www.example.com/info"));
+    assertThat(metadata.getSubjectTypesSupported()).containsExactly(SubjectType.PAIRWISE, SubjectType.PUBLIC);
+    assertThat(metadata.getIdTokenSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.RS256, JWSAlgorithm.ES256);
+    assertThat(metadata.getIdTokenEncryptionAlgValuesSupported())
+        .containsExactly(JWEAlgorithm.RSA_OAEP_256, JWEAlgorithm.ECDH_ES);
+    assertThat(metadata.getIdTokenEncryptionEncValuesSupported())
+        .containsExactly(EncryptionMethod.A256GCM, EncryptionMethod.A128GCM);
+    assertThat(metadata.getUserinfoSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.RS256);
+    assertThat(metadata.getUserinfoEncryptionAlgValuesSupported()).containsExactly(JWEAlgorithm.ECDH_ES);
+    assertThat(metadata.getUserinfoEncryptionEncValuesSupported()).containsExactly(EncryptionMethod.A128GCM);
+    assertThat(metadata.getRequestObjectSigningAlgValuesSupported())
+        .containsExactly(JWSAlgorithm.ES256, JWSAlgorithm.RS256);
+    assertThat(metadata.getRequestObjectEncryptionAlgValuesSupported()).containsExactly(JWEAlgorithm.RSA_OAEP_256);
+    assertThat(metadata.getRequestObjectEncryptionEncValuesSupported()).containsExactly(EncryptionMethod.A256GCM);
+    assertThat(metadata.getTokenEndpointAuthMethodsSupported())
+        .containsExactly(ClientAuthenticationMethod.PRIVATE_KEY_JWT, ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
+    assertThat(metadata.getTokenEndpointAuthSigningAlgValuesSupported()).containsExactly(JWSAlgorithm.ES256);
+  }
+
+  @Test
+  void metadataChoicesGettersGiveNullWhenNotSet() {
+    final OIDCClientMetadata metadata = new OIDCClientMetadata();
+    assertThat(metadata.getSubjectTypesSupported()).isNull();
+    assertThat(metadata.getIdTokenSigningAlgValuesSupported()).isNull();
+    assertThat(metadata.getTokenEndpointAuthMethodsSupported()).isNull();
+  }
+
+  @Test
+  void metadataChoicesSettersWriteTheParameters() throws Exception {
+    final OIDCClientMetadata metadata = new OIDCClientMetadata();
+    metadata.setSubjectTypesSupported(List.of(SubjectType.PAIRWISE, SubjectType.PUBLIC));
+    metadata.setIdTokenSigningAlgValuesSupported(List.of(JWSAlgorithm.RS256, JWSAlgorithm.ES256));
+    metadata.setIdTokenEncryptionAlgValuesSupported(List.of(JWEAlgorithm.RSA_OAEP_256, JWEAlgorithm.ECDH_ES));
+    metadata.setIdTokenEncryptionEncValuesSupported(List.of(EncryptionMethod.A256GCM, EncryptionMethod.A128GCM));
+    metadata.setUserinfoSigningAlgValuesSupported(List.of(JWSAlgorithm.RS256));
+    metadata.setUserinfoEncryptionAlgValuesSupported(List.of(JWEAlgorithm.ECDH_ES));
+    metadata.setUserinfoEncryptionEncValuesSupported(List.of(EncryptionMethod.A128GCM));
+    metadata.setRequestObjectSigningAlgValuesSupported(List.of(JWSAlgorithm.ES256, JWSAlgorithm.RS256));
+    metadata.setRequestObjectEncryptionAlgValuesSupported(List.of(JWEAlgorithm.RSA_OAEP_256));
+    metadata.setRequestObjectEncryptionEncValuesSupported(List.of(EncryptionMethod.A256GCM));
+    metadata.setTokenEndpointAuthMethodsSupported(
+        List.of(ClientAuthenticationMethod.PRIVATE_KEY_JWT, ClientAuthenticationMethod.CLIENT_SECRET_BASIC));
+    metadata.setTokenEndpointAuthSigningAlgValuesSupported(List.of(JWSAlgorithm.ES256));
+
+    final JSONObject expected = OIDCProviderMetadataTest.load("/rp-metadata.json");
+    expected.keySet().removeIf(name -> !name.endsWith("_values_supported") && !name.endsWith("_methods_supported")
+        && !name.equals("subject_types_supported"));
+    assertThat(written(metadata)).isEqualTo(expected);
+
+    metadata.setIdTokenSigningAlgValuesSupported(null);
+    assertThat(written(metadata)).doesNotContainKey("id_token_signing_alg_values_supported");
   }
 
   @Test
@@ -147,7 +202,11 @@ class OIDCClientMetadataTest {
       "{\"organization_identifier\": 1}",
       "{\"keywords\": [1]}",
       "{\"information_uri\": \"not a uri\"}",
-      "{\"organization_uri\": 1}"
+      "{\"organization_uri\": 1}",
+      "{\"subject_types_supported\": [\"unknown\"]}",
+      "{\"subject_types_supported\": \"public\"}",
+      "{\"id_token_signing_alg_values_supported\": [1]}",
+      "{\"token_endpoint_auth_methods_supported\": \"private_key_jwt\"}"
   })
   void invalidCustomFieldFails(final String field) throws Exception {
     final JSONObject json = JSONObjectUtils.parse(field);
