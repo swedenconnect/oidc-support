@@ -213,6 +213,7 @@ Every module of the build:
 - `nimbus-oidc-addons`
 - `oidc-support`
 - `oidc-rp-support`
+- `oidc-spring-support`
 
 No list of modules is kept anywhere, so a module added to the build later is published, and
 checked, without anyone having to remember it. A module that must not be published sets

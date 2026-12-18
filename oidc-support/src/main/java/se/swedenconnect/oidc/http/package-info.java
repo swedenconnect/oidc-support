@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 /**
- * Generic OpenID Connect support for Relying Parties and OpenID Providers.
+ * The HTTP client for fetching from peers, with the transports, the request executor with its cache logic, and the
+ * {@link se.swedenconnect.oidc.http.OidcHttpClient}.
  */
-package se.swedenconnect.oidc.support;
+package se.swedenconnect.oidc.http;
