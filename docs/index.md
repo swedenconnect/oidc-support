@@ -28,7 +28,7 @@ The libraries extend the Nimbus OAuth 2.0 SDK, build and represent metadata, bui
 
 - [HTTP Client and Cache](http-client.html) - The HTTP client and the cache for requests to peers, for example, to get JWK Sets and discovery documents.
 
-- [Keys](keys.html) - Choosing the credential and the algorithm for signing and encryption, publishing the application's public keys, and getting the keys of a peer.
+- [Keys, Signing, and Encryption](keys.html) - Choosing the credential and the algorithm for signing and encryption, publishing the application's public keys, and getting the keys of a peer.
 
 - [Client Authentication](client-authentication.html) - The client authentication methods, `private_key_jwt` with a credential, and how the method is chosen from the OpenID Provider's metadata.
 

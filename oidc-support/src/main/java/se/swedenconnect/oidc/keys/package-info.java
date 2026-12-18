@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 /**
- * Resolving the keys published in the metadata of a peer.
+ * Signing, encryption, and decryption with the application's keys, with the algorithms and keys chosen from the
+ * peer's metadata, and resolving the keys published in the metadata of a peer.
  */
 package se.swedenconnect.oidc.keys;
