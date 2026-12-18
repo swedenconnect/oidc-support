@@ -56,6 +56,20 @@
       <groupId>se.swedenconnect.security</groupId>
       <artifactId>credentials-support-nimbus</artifactId>
     </dependency>
+
+    <!-- Optional Apache HttpClient dependency, for ApacheHttpTransport -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcpkix-jdk18on</artifactId>
+      <scope>test</scope>
+    </dependency>
+
   </dependencies>
 
   <build>
