@@ -243,6 +243,26 @@ public class ApplicationKeys {
   public @NonNull SignedJWT sign(final @NonNull JWTClaimsSet claims, final @Nullable JOSEObjectType type,
       final @NonNull SigningRequirements requirements) throws KeySelectionException, JOSEException {
     Objects.requireNonNull(claims, "claims must not be null");
+    return this.sign(algorithm -> claims, type, requirements);
+  }
+
+  /**
+   * Signs a JWT whose claims depend on the signing algorithm, for example, an ID token with {@code at_hash}, which is
+   * computed with the hash of the algorithm. The algorithm and the key are chosen as for
+   * {@link #sign(JWTClaimsSet, JOSEObjectType, SigningRequirements)}, and the claims are then made for the chosen
+   * algorithm.
+   *
+   * @param claims makes the claims for the chosen algorithm
+   * @param type the {@code typ} header parameter, or {@code null}
+   * @param requirements what the peer's metadata says about the signing algorithm
+   * @return the signed JWT
+   * @throws KeySelectionException if no algorithm and key fit the requirements
+   * @throws JOSEException if the signing fails
+   */
+  public @NonNull SignedJWT sign(final @NonNull Function<JWSAlgorithm, JWTClaimsSet> claims,
+      final @Nullable JOSEObjectType type, final @NonNull SigningRequirements requirements)
+      throws KeySelectionException, JOSEException {
+    Objects.requireNonNull(claims, "claims must not be null");
     Objects.requireNonNull(requirements, "requirements must not be null");
     final SymmetricKeySource symmetricKey =
         this.symmetricKeySource(requirements.applicationId(), requirements.peerId());
@@ -260,7 +280,8 @@ public class ApplicationKeys {
       signer = Objects.requireNonNull(candidate.symmetricKey()).signer(candidate.algorithm());
       keyName = "the symmetric key " + symmetricKey.describe();
     }
-    final SignedJWT jwt = new SignedJWT(header.build(), claims);
+    final SignedJWT jwt = new SignedJWT(header.build(),
+        Objects.requireNonNull(claims.apply(candidate.algorithm()), "claims must not give null"));
     jwt.sign(signer);
     log.debug("Signed the {} with {} and {}", requirements.label(), candidate.algorithm(), keyName);
     return jwt;

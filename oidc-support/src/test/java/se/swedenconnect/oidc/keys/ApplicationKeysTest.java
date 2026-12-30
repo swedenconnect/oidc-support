@@ -462,6 +462,18 @@ class ApplicationKeysTest {
   }
 
   @Test
+  void claimsAreMadeForTheChosenAlgorithm() throws Exception {
+    final List<JWSAlgorithm> seen = new java.util.ArrayList<>();
+    final SignedJWT jwt = keys(credential(ec384, "ec", null)).sign(algorithm -> {
+      seen.add(algorithm);
+      return new JWTClaimsSet.Builder().claim("alg_used", algorithm.getName()).build();
+    }, null, clientAssertion(List.of(JWSAlgorithm.RS256, JWSAlgorithm.ES384), CLIENT_ID));
+    assertThat(seen).containsExactly(JWSAlgorithm.ES384);
+    assertThat(jwt.getHeader().getAlgorithm()).isEqualTo(JWSAlgorithm.ES384);
+    assertThat(jwt.getJWTClaimsSet().getStringClaim("alg_used")).isEqualTo("ES384");
+  }
+
+  @Test
   void defaultOrdersCoverAllSupportedValues() throws Exception {
     // A peer key that allows only RSA-OAEP-256, and no list from the peer
     final RSAKey only256 = new RSAKey.Builder(rsaKey("only-256", KeyUse.ENCRYPTION))
@@ -606,6 +618,31 @@ class ApplicationKeysTest {
         rp.getJwkSet());
     assertThat(jwe.getHeader().getKeyID()).isEqualTo("ec");
     assertThat(rp.decrypt(JWEObject.parse(jwe.serialize())).toSignedJWT()).isNotNull();
+  }
+
+  @Test
+  void everySupportedAlgorithmAndMethodDecrypts() throws Exception {
+    final SymmetricKeyResolver resolver = (applicationId, peerId) -> new SymmetricKey(new Secret(SECRET));
+    final ApplicationKeys rsaRp = new ApplicationKeys(
+        List.of(credential(rsa1, "rsa", PkiCredential.Metadata.USAGE_ENCRYPTION)), resolver, null, null);
+    final ApplicationKeys ecRp = new ApplicationKeys(
+        List.of(credential(ec384, "ec", PkiCredential.Metadata.USAGE_ENCRYPTION)), resolver, null, null);
+    final ApplicationKeys op = new ApplicationKeys(List.of(credential(rsa2, "op", null)), resolver, null, null);
+    final SignedJWT idToken = op.sign(CLAIMS, null, idTokenSigning());
+
+    for (final JWEAlgorithm algorithm : ApplicationKeys.SUPPORTED_ENCRYPTION_ALGORITHMS) {
+      final ApplicationKeys rp = JWEAlgorithm.Family.ECDH_ES.contains(algorithm) ? ecRp : rsaRp;
+      for (final EncryptionMethod method : ApplicationKeys.SUPPORTED_ENCRYPTION_METHODS) {
+        final JWEObject jwe = op.encrypt(idToken, new EncryptionRequirements("id_token", algorithm, method, true,
+            null, null, null, null, OP, CLIENT_ID), rp.getJwkSet());
+        assertThat(jwe.getHeader().getAlgorithm()).isEqualTo(algorithm);
+        assertThat(jwe.getHeader().getEncryptionMethod()).isEqualTo(method);
+        assertThat(rp.decrypt(JWEObject.parse(jwe.serialize()), CLIENT_ID, OP).toSignedJWT().getJWTClaimsSet()
+            .getIssuer())
+            .as("%s with %s", algorithm, method)
+            .isEqualTo("https://op.example.com");
+      }
+    }
   }
 
   @Test

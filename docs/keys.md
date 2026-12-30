@@ -109,7 +109,7 @@ A key of the peer can be used when its key type fits the algorithm, its `use` is
 
 `decrypt` decrypts a JWE with the application's credentials for encryption. With a `kid` in the header, the credential with that key ID is used. Without a `kid`, the credentials whose key type fits the algorithm are tried in the order of credentials-support, which puts active credentials before those no longer active, and the first that decrypts is used. Revoked credentials are never used. For `dir` and the `A*KW` algorithms, the symmetric key that the resolver gives for the identifiers given with the call is used.
 
-`RSA-OAEP`, `RSA-OAEP-256`, and `ECDH-ES` are supported, with the `A*CBC-HS*` and `A*GCM` encryption methods, which covers what the Sweden Connect federations require. `RSA1_5` is not supported.
+Decryption, like encryption, supports `RSA-OAEP`, `RSA-OAEP-256`, `RSA-OAEP-384`, `RSA-OAEP-512`, `ECDH-ES`, `ECDH-ES+A128KW`, `ECDH-ES+A192KW`, `ECDH-ES+A256KW`, `dir`, `A128KW`, `A192KW`, and `A256KW`, with the `A*CBC-HS*` and `A*GCM` encryption methods. `RSA1_5` is not supported.
 
 <a name="publishing-the-applications-public-keys"></a>
 ## 5. Publishing the Application's Public Keys
