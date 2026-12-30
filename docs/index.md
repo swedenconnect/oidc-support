@@ -18,6 +18,8 @@ The libraries extend the Nimbus OAuth 2.0 SDK, build and represent metadata, bui
 
 - `oidc-rp-support` - Relying Party support for authentication requests, token requests, user info requests, and the processing of their responses, without Spring.
 
+- `oidc-op-support` - OpenID Provider support for building ID tokens and user info responses, without Spring.
+
 - `oidc-spring-support` - Spring implementations of the HTTP client and the cache, with an HTTP transport on Spring's `RestClient`, and cache stores on Spring's cache support and on Spring Data Redis.
 
 ## Documentation

@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 /**
- * Building user info responses.
+ * Building ID tokens.
  */
-package se.swedenconnect.oidc.userinfo;
+package se.swedenconnect.oidc.op.idtoken;
