@@ -84,6 +84,7 @@
     <module>nimbus-oidc-addons</module>
     <module>oidc-support</module>
     <module>oidc-rp-support</module>
+    <module>oidc-op-support</module>
     <module>oidc-spring-support</module>
   </modules>
 
@@ -147,6 +148,12 @@
       <dependency>
         <groupId>se.swedenconnect.oidc</groupId>
         <artifactId>oidc-rp-support</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>se.swedenconnect.oidc</groupId>
+        <artifactId>oidc-op-support</artifactId>
         <version>${project.version}</version>
       </dependency>
 

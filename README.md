@@ -21,6 +21,8 @@ The repository comprises the following modules:
 
 - [oidc-rp-support](oidc-rp-support) - Relying Party support: authentication requests, token requests, user info requests, and the processing of their responses, without Spring.
 
+- [oidc-op-support](oidc-op-support) - OpenID Provider support: building ID tokens and user info responses, without Spring.
+
 - [oidc-spring-support](oidc-spring-support) - Spring implementations of the HTTP client and the cache: an HTTP transport on Spring's `RestClient`, and cache stores on Spring's cache support and on Spring Data Redis.
 
 ## Documentation
