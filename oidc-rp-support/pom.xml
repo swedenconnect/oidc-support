@@ -36,6 +36,12 @@
       <groupId>se.swedenconnect.oidc</groupId>
       <artifactId>oidc-support</artifactId>
     </dependency>
+
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <optional>true</optional>
+    </dependency>
   </dependencies>
 
   <build>

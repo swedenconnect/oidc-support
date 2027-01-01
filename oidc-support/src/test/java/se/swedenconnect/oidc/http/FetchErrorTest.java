@@ -16,6 +16,7 @@
 package se.swedenconnect.oidc.http;
 
 import org.junit.jupiter.api.Test;
+import se.swedenconnect.oidc.core.ErrorCodes;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -43,6 +44,18 @@ class FetchErrorTest {
     assertThat(FetchError.authenticationRequired("a").type()).isEqualTo(FetchError.Type.AUTHENTICATION_REQUIRED);
     assertThat(FetchError.httpStatus(400, "invalid_request", "m").errorCode()).isEqualTo("invalid_request");
     assertThat(FetchError.timeout("t").httpStatus()).isNull();
+  }
+
+  @Test
+  void errorCodes() {
+    assertThat(FetchError.Type.HTTP_STATUS.getErrorCode()).isEqualTo(ErrorCodes.FETCH_HTTP_STATUS);
+    assertThat(FetchError.Type.TIMEOUT.getErrorCode()).isEqualTo(ErrorCodes.FETCH_TIMEOUT);
+    assertThat(FetchError.Type.CONNECTION_ERROR.getErrorCode()).isEqualTo(ErrorCodes.FETCH_CONNECTION_ERROR);
+    assertThat(FetchError.Type.INVALID_RESPONSE.getErrorCode()).isEqualTo(ErrorCodes.FETCH_INVALID_RESPONSE);
+    assertThat(FetchError.Type.NO_ENDPOINT.getErrorCode()).isEqualTo(ErrorCodes.FETCH_NO_ENDPOINT);
+    assertThat(FetchError.Type.AUTHENTICATION_REQUIRED.getErrorCode())
+        .isEqualTo(ErrorCodes.FETCH_AUTHENTICATION_REQUIRED);
+    assertThat(new FetchException(FetchError.timeout("t")).getErrorCode()).isEqualTo(ErrorCodes.FETCH_TIMEOUT);
   }
 
   @Test
@@ -74,6 +87,7 @@ class FetchErrorTest {
     try (final ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
       final FetchException read = (FetchException) in.readObject();
       assertThat(read.getError()).isEqualTo(error);
+      assertThat(read.getErrorCode()).isEqualTo(ErrorCodes.FETCH_HTTP_STATUS);
     }
   }
 
