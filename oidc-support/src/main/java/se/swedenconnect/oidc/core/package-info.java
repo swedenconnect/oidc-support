@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 /**
- * Core classes shared by the OpenID Connect support libraries, such as the clock settings.
+ * Core classes shared by the OpenID Connect support libraries, such as the clock settings and the base exception
+ * with its error codes.
  */
 package se.swedenconnect.oidc.core;

@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 /**
- * Building authentication requests.
+ * Building authentication requests and processing their responses.
  */
-package se.swedenconnect.oidc.authn;
+package se.swedenconnect.oidc.rp.authn;

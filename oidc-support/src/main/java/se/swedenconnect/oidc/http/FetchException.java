@@ -17,17 +17,19 @@ package se.swedenconnect.oidc.http;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import se.swedenconnect.oidc.core.OidcException;
 import se.swedenconnect.oidc.nimbus.LibraryVersion;
 
 import java.io.Serial;
 import java.util.Objects;
 
 /**
- * Exception for a failed fetch from a peer. The reason is given by a {@link FetchError}.
+ * Exception for a failed fetch from a peer. The reason is given by a {@link FetchError}, and the error code is that of
+ * its type.
  *
  * @author Martin Lindström
  */
-public class FetchException extends Exception {
+public class FetchException extends OidcException {
 
   @Serial
   private static final long serialVersionUID = LibraryVersion.SERIAL_VERSION_UID;
@@ -51,7 +53,7 @@ public class FetchException extends Exception {
    * @param cause the cause, or {@code null}
    */
   public FetchException(final @NonNull FetchError error, final @Nullable Throwable cause) {
-    super(Objects.requireNonNull(error, "error must not be null").toString(), cause);
+    super(Objects.requireNonNull(error, "error must not be null").type().getErrorCode(), error.toString(), cause);
     this.error = error;
   }
 
